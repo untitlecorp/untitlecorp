@@ -1,0 +1,50 @@
+name: infra
+
+services:
+  nginx:
+    image: nginx:1.30-alpine
+    container_name: infra-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    networks:
+      - web
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: infra-mysql
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      CRM_DB_DATABASE: ${CRM_DB_DATABASE}
+      CRM_DB_USERNAME: ${CRM_DB_USERNAME}
+      CRM_DB_PASSWORD: ${CRM_DB_PASSWORD}
+      SAAS_DB_DATABASE: ${SAAS_DB_DATABASE}
+      SAAS_DB_USERNAME: ${SAAS_DB_USERNAME}
+      SAAS_DB_PASSWORD: ${SAAS_DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/conf/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+networks:
+  web:
+    name: web
+  db:
+    name: db
+
+volumes:
+  mysql_data:
+    name: infra_mysql_data
