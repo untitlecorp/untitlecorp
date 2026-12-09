@@ -66,6 +66,8 @@ return [
     */
 
     'timezone' => 'UTC',
+    // 이용 기간(날짜) 판단 기본 타임존. 매장에 timezone이 없을 때 사용
+    'service_timezone' => env('SERVICE_TIMEZONE', 'Asia/Seoul'),
 
     /*
     |--------------------------------------------------------------------------
